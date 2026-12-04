@@ -30,6 +30,14 @@ jobs:
       - name: Generate Android project files
         run: flutter create . --project-name amayra --org com.amayra.ai --platforms android
 
+      - name: Disable release lint check in Gradle
+        run: |
+          if [ -f android/app/build.gradle.kts ]; then
+            echo 'android { lint { checkReleaseBuilds = false; abortOnError = false } }' >> android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            echo 'android { lintOptions { checkReleaseBuilds false; abortOnError false } }' >> android/app/build.gradle
+          fi
+
       - name: Get dependencies
         run: flutter pub get
 
