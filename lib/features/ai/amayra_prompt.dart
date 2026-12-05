@@ -1,5 +1,5 @@
 import 'package:intl/intl.dart';
-import '../providers/app_providers.dart';
+import '../../core/providers/app_providers.dart';
 
 class AmayraPromptBuilder {
   static String buildSystemPrompt({
