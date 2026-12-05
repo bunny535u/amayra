@@ -31,20 +31,23 @@ jobs:
       - name: Generate Android project files
         run: flutter create . --project-name amayra --org com.amayra.ai --platforms android
 
-      - name: Ensure INTERNET permission & disable release lint abort
+      - name: Ensure INTERNET permission, AMAYRA label & disable release lint abort
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
             sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
           fi
+          sed -i 's|android:label="[^"]*"|android:label="AMAYRA"|' "$MANIFEST"
           if [ -f android/app/build.gradle.kts ]; then
             echo 'android { lint { checkReleaseBuilds = false; abortOnError = false } }' >> android/app/build.gradle.kts
           elif [ -f android/app/build.gradle ]; then
             echo 'android { lintOptions { checkReleaseBuilds false; abortOnError false } }' >> android/app/build.gradle
           fi
 
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Install dependencies & generate launcher icon
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
 
       - name: Build Release APK (arm64-v8a)
         run: |
