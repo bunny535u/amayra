@@ -1,67 +1,57 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'screens/chat_screen.dart';
-import 'services/storage_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/config/env.dart';
+import 'core/providers/app_providers.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/login_screen.dart';
+import 'features/home/main_shell.dart';
+import 'features/splash/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final storage = await StorageService.init();
-  runApp(AmayraApp(storage: storage));
-}
 
-class AmayraApp extends StatefulWidget {
-  final StorageService storage;
-  const AmayraApp({super.key, required this.storage});
-
-  @override
-  State<AmayraApp> createState() => _AmayraAppState();
-}
-
-class _AmayraAppState extends State<AmayraApp> {
-  late ThemeMode _themeMode;
-
-  @override
-  void initState() {
-    super.initState();
-    _themeMode = widget.storage.themeMode;
+  if (Env.hasSupabase) {
+    await Supabase.initialize(
+      url: Env.supabaseUrl,
+      anonKey: Env.supabaseAnonKey,
+    );
   }
 
+  runApp(const ProviderScope(child: AmayraApp()));
+}
+
+final _router = GoRouter(
+  initialLocation: '/',
+  routes: [
+    GoRoute(
+      path: '/',
+      builder: (context, state) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: '/home',
+      builder: (context, state) => const MainShell(),
+    ),
+  ],
+);
+
+class AmayraApp extends ConsumerWidget {
+  const AmayraApp({super.key});
+
   @override
-  Widget build(BuildContext context) {
-    const seedColor = Color(0xFF6C63FF);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preset = ref.watch(themePresetProvider);
 
-    final darkScheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.dark,
-      surface: const Color(0xFF0A0A0E),
-    );
-
-    final lightScheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.light,
-    );
-
-    return MaterialApp(
-      title: 'Amayra AI',
+    return MaterialApp.router(
+      title: 'AMAYRA',
       debugShowCheckedModeBanner: false,
-      themeMode: _themeMode,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: lightScheme,
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: darkScheme,
-        scaffoldBackgroundColor: const Color(0xFF0A0A0E),
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(
-          ThemeData.dark().textTheme,
-        ),
-      ),
-      home: ChatScreen(
-        storage: widget.storage,
-        onThemeChanged: (mode) => setState(() => _themeMode = mode),
-      ),
+      theme: AppTheme.buildTheme(preset),
+      routerConfig: _router,
     );
   }
 }
