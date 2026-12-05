@@ -175,16 +175,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 dropdownColor: AppColors.slate,
                 items: const [
                   DropdownMenuItem(
+                    value: 'gemini-3.5-flash-lite',
+                    child: Text('Gemini 3.5 Flash Lite (Recommended)'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'gemini-3.5-flash',
+                    child: Text('Gemini 3.5 Flash'),
+                  ),
+                  DropdownMenuItem(
                     value: 'gemini-2.5-flash',
-                    child: Text('Gemini 2.5 Flash (Recommended)'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'gemini-2.0-flash',
-                    child: Text('Gemini 2.0 Flash'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'gemini-1.5-flash',
-                    child: Text('Gemini 1.5 Flash'),
+                    child: Text('Gemini 2.5 Flash (Legacy)'),
                   ),
                 ],
                 onChanged: (val) {

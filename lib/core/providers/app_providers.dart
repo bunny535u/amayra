@@ -143,7 +143,7 @@ class AiSettingsState {
 
   const AiSettingsState({
     this.customGeminiKey = '',
-    this.modelId = 'gemini-2.5-flash',
+    this.modelId = 'gemini-3.5-flash-lite',
     this.persona = AiPersonaMode.bestie,
   });
 
@@ -173,7 +173,10 @@ class AiSettingsNotifier extends StateNotifier<AiSettingsState> {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final key = prefs.getString('custom_gemini_key') ?? '';
-    final model = prefs.getString('gemini_model_id') ?? 'gemini-2.5-flash';
+    var model = prefs.getString('gemini_model_id') ?? 'gemini-3.5-flash-lite';
+    if (model == 'gemini-2.5-flash') {
+      model = 'gemini-3.5-flash-lite';
+    }
     final personaIdx = prefs.getInt('ai_persona_idx') ?? 0;
     state = AiSettingsState(
       customGeminiKey: key,
