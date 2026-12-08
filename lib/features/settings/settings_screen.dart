@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -133,6 +134,59 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ref.read(themePresetProvider.notifier).setTheme(preset),
                   );
                 }).toList(),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // System-Wide Amit Bhondu Overlay
+        GlassCard(
+          child: Row(
+            children: [
+              Icon(LucideIcons.sparkles, color: primary, size: 20),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Amit Bhondu Everywhere',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      'Home screen aur dusre apps ke upar float karega',
+                      style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  final granted =
+                      await FlutterOverlayWindow.isPermissionGranted();
+                  if (!granted) {
+                    await FlutterOverlayWindow.requestPermission();
+                    return;
+                  }
+                  final active = await FlutterOverlayWindow.isActive();
+                  if (active) {
+                    await FlutterOverlayWindow.closeOverlay();
+                  } else {
+                    await FlutterOverlayWindow.showOverlay(
+                      height: 180,
+                      width: 180,
+                      enableDrag: true,
+                      overlayTitle: 'Amit Bhondu',
+                      overlayContent: 'AMAYRA Helper Active',
+                    );
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary,
+                  foregroundColor: Colors.black,
+                ),
+                child: const Text('Toggle'),
               ),
             ],
           ),

@@ -25,6 +25,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen> {
   void initState() {
     super.initState();
     _refresh();
+    _searchUsers('');
   }
 
   @override
@@ -72,18 +73,21 @@ class _SocialScreenState extends ConsumerState<SocialScreen> {
     final sb = supabaseOrNull;
     final session = ref.read(userSessionProvider);
     if (sb == null || session == null) return;
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) {
-      setState(() => _searchResults = []);
-      return;
-    }
+    final q = query.trim().toLowerCase().replaceAll('@', '');
     try {
-      final rows = await sb
-          .from('profiles')
-          .select()
-          .ilike('user_id', '%$q%')
-          .neq('user_id', session.userId)
-          .limit(15);
+      final rows = q.isEmpty
+          ? await sb
+              .from('profiles')
+              .select()
+              .neq('user_id', session.userId)
+              .order('last_seen', ascending: false)
+              .limit(25)
+          : await sb
+              .from('profiles')
+              .select()
+              .or('user_id.ilike.%$q%,display_name.ilike.%$q%')
+              .neq('user_id', session.userId)
+              .limit(25);
       if (mounted) {
         setState(() {
           _searchResults = List<Map<String, dynamic>>.from(rows);

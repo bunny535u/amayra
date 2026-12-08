@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/amit_bhondu_buddy.dart';
 import '../ai/amayra_ai_screen.dart';
 import '../games/games_screen.dart';
 import '../memories/memories_screen.dart';
@@ -37,9 +38,14 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return ObsidianScaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
+      body: Stack(
+        children: [
+          IndexedStack(
+            index: _currentIndex,
+            children: pages,
+          ),
+          const AmitBhonduOverlay(),
+        ],
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
