@@ -7,10 +7,13 @@ create table if not exists public.profiles (
   display_name text not null,
   bio text default '',
   role_tag text default 'Friend',
+  fcm_token text default '',
   is_online boolean default true,
   last_seen timestamptz default now(),
   created_at timestamptz default now()
 );
+
+alter table public.profiles add column if not exists fcm_token text default '';
 
 -- 2. Friend Requests & Friendships
 create table if not exists public.friend_requests (
@@ -80,6 +83,17 @@ create table if not exists public.game_rooms (
   updated_at timestamptz default now()
 );
 
+-- 8. Mention Notifications (Amit, Arya, Rahul topic alerts)
+create table if not exists public.mention_notifications (
+  id uuid primary key default gen_random_uuid(),
+  target_user text not null,
+  sender_id text not null,
+  topic text not null,
+  message text not null,
+  is_read boolean default false,
+  created_at timestamptz default now()
+);
+
 -- Enable Row Level Security with open access for custom user_id app flow
 alter table public.profiles enable row level security;
 alter table public.friend_requests enable row level security;
@@ -89,6 +103,7 @@ alter table public.messages enable row level security;
 alter table public.memories enable row level security;
 alter table public.bucket_list enable row level security;
 alter table public.game_rooms enable row level security;
+alter table public.mention_notifications enable row level security;
 
 create policy "allow_all_profiles" on public.profiles for all using (true) with check (true);
 create policy "allow_all_friend_requests" on public.friend_requests for all using (true) with check (true);
@@ -98,6 +113,7 @@ create policy "allow_all_messages" on public.messages for all using (true) with 
 create policy "allow_all_memories" on public.memories for all using (true) with check (true);
 create policy "allow_all_bucket_list" on public.bucket_list for all using (true) with check (true);
 create policy "allow_all_game_rooms" on public.game_rooms for all using (true) with check (true);
+create policy "allow_all_mention_notifications" on public.mention_notifications for all using (true) with check (true);
 
 -- Enable Realtime for live chat, friends, memories & multiplayer games
 alter publication supabase_realtime add table public.messages;
@@ -105,3 +121,4 @@ alter publication supabase_realtime add table public.friend_requests;
 alter publication supabase_realtime add table public.game_rooms;
 alter publication supabase_realtime add table public.memories;
 alter publication supabase_realtime add table public.bucket_list;
+alter publication supabase_realtime add table public.mention_notifications;

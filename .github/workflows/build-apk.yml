@@ -31,17 +31,54 @@ jobs:
       - name: Generate Android project files
         run: flutter create . --project-name amayra --org com.amayra.ai --platforms android
 
-      - name: Ensure INTERNET permission, AMAYRA label & disable release lint abort
+      - name: Configure Firebase google-services.json (if secret set)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            if [ -f android/settings.gradle.kts ] && ! grep -q "com.google.gms.google-services" android/settings.gradle.kts; then
+              sed -i 's|plugins {|plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false|' android/settings.gradle.kts
+            fi
+            if [ -f android/app/build.gradle.kts ] && ! grep -q "com.google.gms.google-services" android/app/build.gradle.kts; then
+              sed -i 's|plugins {|plugins {\n    id("com.google.gms.google-services")|' android/app/build.gradle.kts
+            fi
+          fi
+
+      - name: Ensure permissions, AMAYRA label & disable release lint abort
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
             sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
           fi
+          if ! grep -q "android.permission.RECORD_AUDIO" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <application|' "$MANIFEST"
+          fi
+          if ! grep -q "android.permission.POST_NOTIFICATIONS" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application|' "$MANIFEST"
+          fi
+          if ! grep -q "TTS_SERVICE" "$MANIFEST"; then
+            sed -i 's|</queries>|    <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>\n        <intent><action android:name="android.speech.RecognitionService"/></intent>\n    </queries>|' "$MANIFEST"
+          fi
           sed -i 's|android:label="[^"]*"|android:label="AMAYRA"|' "$MANIFEST"
           if [ -f android/app/build.gradle.kts ]; then
-            echo 'android { lint { checkReleaseBuilds = false; abortOnError = false } }' >> android/app/build.gradle.kts
+            cat << 'EOF' >> android/app/build.gradle.kts
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+EOF
           elif [ -f android/app/build.gradle ]; then
-            echo 'android { lintOptions { checkReleaseBuilds false; abortOnError false } }' >> android/app/build.gradle
+            echo 'android { compileOptions { coreLibraryDesugaringEnabled true } lintOptions { checkReleaseBuilds false; abortOnError false } }' >> android/app/build.gradle
+            echo 'dependencies { coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4" }' >> android/app/build.gradle
           fi
 
       - name: Install dependencies & generate launcher icon

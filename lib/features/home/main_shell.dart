@@ -1,12 +1,13 @@
 import 'dart:ui';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../ai/amayra_ai_screen.dart';
 import '../games/games_screen.dart';
 import '../memories/memories_screen.dart';
 import '../settings/settings_screen.dart';
 import '../social/social_screen.dart';
+import 'bento_home_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -18,73 +19,85 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = const [
-    AmayraAiScreen(),
-    MemoriesScreen(),
-    SocialScreen(),
-    GamesScreen(),
-    SettingsScreen(),
-  ];
+  void _setTab(int index) {
+    setState(() => _currentIndex = index);
+  }
 
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
 
+    final pages = [
+      BentoHomeScreen(onNavigateTab: _setTab),
+      const AmayraAiScreen(),
+      const MemoriesScreen(),
+      const SocialScreen(),
+      const GamesScreen(),
+      const SettingsScreen(),
+    ];
+
     return ObsidianScaffold(
       body: IndexedStack(
         index: _currentIndex,
-        children: _pages,
+        children: pages,
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(26),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
-              height: 68,
+              height: 66,
               decoration: BoxDecoration(
-                color: AppColors.slate.withValues(alpha: 0.78),
-                borderRadius: BorderRadius.circular(24),
+                color: AppColors.glassFill,
+                borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: AppColors.glassBorder, width: 1),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _NavItem(
-                    icon: LucideIcons.sparkles,
-                    label: 'AMAYRA',
+                    icon: CupertinoIcons.square_grid_2x2,
+                    label: 'Home',
                     selected: _currentIndex == 0,
                     accent: primary,
-                    onTap: () => setState(() => _currentIndex = 0),
+                    onTap: () => _setTab(0),
                   ),
                   _NavItem(
-                    icon: LucideIcons.heart,
-                    label: 'Memories',
+                    icon: CupertinoIcons.sparkles,
+                    label: 'AMAYRA',
                     selected: _currentIndex == 1,
                     accent: primary,
-                    onTap: () => setState(() => _currentIndex = 1),
+                    onTap: () => _setTab(1),
                   ),
                   _NavItem(
-                    icon: LucideIcons.messageCircle,
-                    label: 'Social',
+                    icon: CupertinoIcons.heart_fill,
+                    label: 'Vault',
                     selected: _currentIndex == 2,
                     accent: primary,
-                    onTap: () => setState(() => _currentIndex = 2),
+                    onTap: () => _setTab(2),
                   ),
                   _NavItem(
-                    icon: LucideIcons.gamepad2,
-                    label: 'Games',
+                    icon: CupertinoIcons.chat_bubble_2,
+                    label: 'Social',
                     selected: _currentIndex == 3,
                     accent: primary,
-                    onTap: () => setState(() => _currentIndex = 3),
+                    onTap: () => _setTab(3),
                   ),
                   _NavItem(
-                    icon: LucideIcons.slidersHorizontal,
-                    label: 'Studio',
+                    icon: CupertinoIcons.game_controller,
+                    label: 'Games',
                     selected: _currentIndex == 4,
                     accent: primary,
-                    onTap: () => setState(() => _currentIndex = 4),
+                    onTap: () => _setTab(4),
+                  ),
+                  _NavItem(
+                    icon: CupertinoIcons.slider_horizontal_3,
+                    label: 'Studio',
+                    selected: _currentIndex == 5,
+                    accent: primary,
+                    onTap: () => _setTab(5),
                   ),
                 ],
               ),
@@ -118,7 +131,7 @@ class _NavItem extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? accent.withValues(alpha: 0.16) : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
@@ -128,10 +141,10 @@ class _NavItem extends StatelessWidget {
           children: [
             Icon(
               icon,
-              size: 20,
+              size: 19,
               color: selected ? accent : AppColors.textSecondary,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(

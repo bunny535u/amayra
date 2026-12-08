@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/env.dart';
+import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 
 enum AiPersonaMode {
@@ -89,10 +90,12 @@ class UserSessionNotifier extends StateNotifier<UserSession?> {
     final id = prefs.getString('user_id');
     final name = prefs.getString('display_name');
     if (id != null && id.isNotEmpty) {
-      state = UserSession(
+      final s = UserSession(
         userId: id,
         displayName: (name != null && name.isNotEmpty) ? name : id,
       );
+      state = s;
+      AmayraNotificationService.instance.startListeningForUser(s);
     }
   }
 
@@ -104,6 +107,7 @@ class UserSessionNotifier extends StateNotifier<UserSession?> {
 
     final session = UserSession(userId: cleanId, displayName: cleanName);
     state = session;
+    AmayraNotificationService.instance.startListeningForUser(session);
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_id', cleanId);

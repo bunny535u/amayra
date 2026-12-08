@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 enum AmayraThemePreset {
-  obsidianRose('Obsidian Rose', Color(0xFFF43F5E), Color(0xFFFB7185)),
-  midnightViolet('Midnight Violet', Color(0xFF8B5CF6), Color(0xFFA78BFA)),
-  cyberCyan('Cyber Cyan', Color(0xFF06B6D4), Color(0xFF22D3EE)),
-  goldenVelvet('Golden Velvet', Color(0xFFF59E0B), Color(0xFFFBBF24)),
-  emeraldMatrix('Emerald Matrix', Color(0xFF10B981), Color(0xFF34D399));
+  iceBlue('Ice Blue', Color(0xFF38BDF8), Color(0xFF2563EB)),
+  royalAzure('Royal Azure', Color(0xFF2563EB), Color(0xFF38BDF8)),
+  arcticCyan('Arctic Cyan', Color(0xFF06B6D4), Color(0xFF38BDF8)),
+  emeraldSlate('Emerald Slate', Color(0xFF10B981), Color(0xFF34D399)),
+  obsidianRose('Obsidian Rose', Color(0xFFF43F5E), Color(0xFFFB7185));
 
   final String label;
   final Color primary;
@@ -19,10 +19,14 @@ class AppColors {
   static const Color obsidian = Color(0xFF09090B);
   static const Color slate = Color(0xFF18181B);
   static const Color slateLight = Color(0xFF27272A);
+  static const Color userBubble = Color(0xFF1E3A5F);
+  static const Color iceBlue = Color(0xFF38BDF8);
+  static const Color royalBlue = Color(0xFF2563EB);
   static const Color textPrimary = Color(0xFFFAFAFA);
+  static const Color aiText = Color(0xFFE4E4E7);
   static const Color textSecondary = Color(0xFFA1A1AA);
-  static const Color glassFill = Color(0x0FFFFFFF);
-  static const Color glassBorder = Color(0x1AFFFFFF);
+  static const Color glassFill = Color(0xC718181B); // rgba(24, 24, 27, 0.78)
+  static const Color glassBorder = Color(0x17FFFFFF); // rgba(255, 255, 255, 0.09)
 }
 
 class AppTheme {
@@ -50,7 +54,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.slate.withValues(alpha: 0.7),
+        fillColor: AppColors.slate.withValues(alpha: 0.78),
         hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -69,7 +73,7 @@ class AppTheme {
   }
 }
 
-class GlassCard extends StatelessWidget {
+class GlassCard extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double borderRadius;
@@ -85,38 +89,60 @@ class GlassCard extends StatelessWidget {
     this.borderRadius = 20,
     this.borderColor,
     this.fillColor,
-    this.blur = 14,
+    this.blur = 18,
     this.onTap,
   });
 
   @override
+  State<GlassCard> createState() => _GlassCardState();
+}
+
+class _GlassCardState extends State<GlassCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final content = ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
+    final card = ClipRRect(
+      borderRadius: BorderRadius.circular(widget.borderRadius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        filter: ImageFilter.blur(sigmaX: widget.blur, sigmaY: widget.blur),
         child: Container(
-          padding: padding,
+          padding: widget.padding,
           decoration: BoxDecoration(
-            color: fillColor ?? AppColors.glassFill,
-            borderRadius: BorderRadius.circular(borderRadius),
+            color: widget.fillColor ?? AppColors.glassFill,
+            borderRadius: BorderRadius.circular(widget.borderRadius),
             border: Border.all(
-              color: borderColor ?? AppColors.glassBorder,
+              color: widget.borderColor ?? AppColors.glassBorder,
               width: 1,
             ),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withValues(alpha: 0.05),
+                Colors.transparent,
+              ],
+            ),
           ),
-          child: child,
+          child: widget.child,
         ),
       ),
     );
 
-    if (onTap == null) return content;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: content,
+    if (widget.onTap == null) return card;
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap?.call();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.96 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: card,
       ),
     );
   }
@@ -138,9 +164,6 @@ class ObsidianScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final secondary = Theme.of(context).colorScheme.secondary;
-
     return Scaffold(
       backgroundColor: AppColors.obsidian,
       extendBodyBehindAppBar: false,
@@ -150,25 +173,8 @@ class ObsidianScaffold extends StatelessWidget {
       body: Stack(
         children: [
           Positioned(
-            top: -120,
-            right: -90,
-            child: Container(
-              width: 280,
-              height: 280,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    primary.withValues(alpha: 0.16),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -140,
-            left: -100,
+            top: -110,
+            right: -80,
             child: Container(
               width: 300,
               height: 300,
@@ -176,7 +182,24 @@ class ObsidianScaffold extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    secondary.withValues(alpha: 0.10),
+                    AppColors.iceBlue.withValues(alpha: 0.08),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -130,
+            left: -90,
+            child: Container(
+              width: 320,
+              height: 320,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AppColors.royalBlue.withValues(alpha: 0.08),
                     Colors.transparent,
                   ],
                 ),
